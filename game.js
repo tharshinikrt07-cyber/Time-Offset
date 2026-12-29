@@ -140,7 +140,7 @@
     state.player.vx = 0;
     state.player.vy = 0;
     state.player.grounded = false;
-    state.hazards = createHazards(2 + state.level);
+    state.hazards = state.level === 1 ? [] : createHazards(1 + state.level);
     spawnShard();
     overlayEl.classList.add("hidden");
     updateHud();
@@ -266,21 +266,23 @@
       state.echo.y = state.history[0].y;
     }
 
-    // Moving obstacles with simple AABB-circle collision detection
-    for (const obs of state.obstacles) {
-      obs.x += obs.vx * dt * worldScale;
-      if (obs.x <= obs.minX || obs.x + obs.w >= obs.maxX) {
-        obs.vx *= -1;
-        obs.x = Math.max(obs.minX, Math.min(obs.maxX - obs.w, obs.x));
-      }
+    // Moving obstacles with simple AABB-circle collision detection (disabled in Tutorial Level 1)
+    if (state.level > 1) {
+      for (const obs of state.obstacles) {
+        obs.x += obs.vx * dt * worldScale;
+        if (obs.x <= obs.minX || obs.x + obs.w >= obs.maxX) {
+          obs.vx *= -1;
+          obs.x = Math.max(obs.minX, Math.min(obs.maxX - obs.w, obs.x));
+        }
 
-      const closestX = Math.max(obs.x, Math.min(p.x, obs.x + obs.w));
-      const closestY = Math.max(obs.y, Math.min(p.y, obs.y + obs.h));
-      const distX = p.x - closestX;
-      const distY = p.y - closestY;
-      if (distX * distX + distY * distY < p.radius * p.radius) {
-        endGame();
-        return;
+        const closestX = Math.max(obs.x, Math.min(p.x, obs.x + obs.w));
+        const closestY = Math.max(obs.y, Math.min(p.y, obs.y + obs.h));
+        const distX = p.x - closestX;
+        const distY = p.y - closestY;
+        if (distX * distX + distY * distY < p.radius * p.radius) {
+          endGame();
+          return;
+        }
       }
     }
 
@@ -478,34 +480,38 @@
     ctx.fill();
     ctx.restore();
 
-    // Moving obstacles
-    for (const obs of state.obstacles) {
-      ctx.save();
-      ctx.shadowColor = "#ff6b35";
-      ctx.shadowBlur = 12;
-      ctx.fillStyle = "#ff6b35";
-      ctx.beginPath();
-      ctx.roundRect(obs.x, obs.y, obs.w, obs.h, 4);
-      ctx.fill();
-      ctx.restore();
+    // Moving obstacles (Levels 2+)
+    if (state.level > 1) {
+      for (const obs of state.obstacles) {
+        ctx.save();
+        ctx.shadowColor = "#ff6b35";
+        ctx.shadowBlur = 12;
+        ctx.fillStyle = "#ff6b35";
+        ctx.beginPath();
+        ctx.roundRect(obs.x, obs.y, obs.w, obs.h, 4);
+        ctx.fill();
+        ctx.restore();
+      }
     }
 
     // Hazards & their glowing delayed copies
-    // Moving obstacles with simple AABB-circle collision detection
-    for (const obs of state.obstacles) {
-      obs.x += obs.vx * dt * worldScale;
-      if (obs.x <= obs.minX || obs.x + obs.w >= obs.maxX) {
-        obs.vx *= -1;
-        obs.x = Math.max(obs.minX, Math.min(obs.maxX - obs.w, obs.x));
-      }
+    // Moving obstacles with simple AABB-circle collision detection (disabled in Tutorial Level 1)
+    if (state.level > 1) {
+      for (const obs of state.obstacles) {
+        obs.x += obs.vx * dt * worldScale;
+        if (obs.x <= obs.minX || obs.x + obs.w >= obs.maxX) {
+          obs.vx *= -1;
+          obs.x = Math.max(obs.minX, Math.min(obs.maxX - obs.w, obs.x));
+        }
 
-      const closestX = Math.max(obs.x, Math.min(p.x, obs.x + obs.w));
-      const closestY = Math.max(obs.y, Math.min(p.y, obs.y + obs.h));
-      const distX = p.x - closestX;
-      const distY = p.y - closestY;
-      if (distX * distX + distY * distY < p.radius * p.radius) {
-        endGame();
-        return;
+        const closestX = Math.max(obs.x, Math.min(p.x, obs.x + obs.w));
+        const closestY = Math.max(obs.y, Math.min(p.y, obs.y + obs.h));
+        const distX = p.x - closestX;
+        const distY = p.y - closestY;
+        if (distX * distX + distY * distY < p.radius * p.radius) {
+          endGame();
+          return;
+        }
       }
     }
 
