@@ -619,26 +619,6 @@
     }
 
     // Hazards & their glowing delayed copies
-    // Moving obstacles with simple AABB-circle collision detection (disabled in Tutorial Level 1)
-    if (state.level > 1) {
-      for (const obs of state.obstacles) {
-        obs.x += obs.vx * dt * worldScale;
-        if (obs.x <= obs.minX || obs.x + obs.w >= obs.maxX) {
-          obs.vx *= -1;
-          obs.x = Math.max(obs.minX, Math.min(obs.maxX - obs.w, obs.x));
-        }
-
-        const closestX = Math.max(obs.x, Math.min(p.x, obs.x + obs.w));
-        const closestY = Math.max(obs.y, Math.min(p.y, obs.y + obs.h));
-        const distX = p.x - closestX;
-        const distY = p.y - closestY;
-        if (distX * distX + distY * distY < p.radius * p.radius) {
-          endGame();
-          return;
-        }
-      }
-    }
-
     for (const h of state.hazards) {
       if (h.trail.length > 0) {
         const delayed = h.trail[0];
