@@ -127,21 +127,28 @@
 
   function playTone(freq, duration, type = "sine", gainVal = 0.08, endFreq = null) {
     if (state.muted) return;
-    const ctxAudio = getAudioCtx();
-    if (!ctxAudio) return;
-    const osc = ctxAudio.createOscillator();
-    const gain = ctxAudio.createGain();
-    osc.type = type;
-    osc.frequency.setValueAtTime(freq, ctxAudio.currentTime);
-    if (endFreq !== null) {
-      osc.frequency.exponentialRampToValueAtTime(endFreq, ctxAudio.currentTime + duration);
+    try {
+      const ctxAudio = getAudioCtx();
+      if (!ctxAudio) return;
+      if (ctxAudio.state === "suspended") {
+        ctxAudio.resume();
+      }
+      const osc = ctxAudio.createOscillator();
+      const gain = ctxAudio.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, ctxAudio.currentTime);
+      if (endFreq !== null) {
+        osc.frequency.exponentialRampToValueAtTime(endFreq, ctxAudio.currentTime + duration);
+      }
+      gain.gain.setValueAtTime(gainVal, ctxAudio.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctxAudio.currentTime + duration);
+      osc.connect(gain);
+      gain.connect(ctxAudio.destination);
+      osc.start();
+      osc.stop(ctxAudio.currentTime + duration);
+    } catch (_) {
+      // Ignore audio errors on restricted browsers
     }
-    gain.gain.setValueAtTime(gainVal, ctxAudio.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.001, ctxAudio.currentTime + duration);
-    osc.connect(gain);
-    gain.connect(ctxAudio.destination);
-    osc.start();
-    osc.stop(ctxAudio.currentTime + duration);
   }
 
   function playClick() {
@@ -773,6 +780,9 @@
     keys.add(e.code);
     if (e.code === "KeyR") {
       resetGame();
+    }
+    if (e.code === "KeyH") {
+      state.showHint = !state.showHint;
     }
   });
 
