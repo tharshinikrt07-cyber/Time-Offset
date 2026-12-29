@@ -698,10 +698,14 @@
     // Player
     ctx.save();
     ctx.shadowColor = state.offsetActive ? "#ffffff" : "#00f0ff";
-    ctx.shadowBlur = 14;
+    ctx.shadowBlur = 16;
     ctx.beginPath();
     ctx.arc(state.player.x, state.player.y, state.player.radius, 0, Math.PI * 2);
     ctx.fillStyle = state.offsetActive ? "#ffffff" : "#00f0ff";
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(state.player.x, state.player.y, state.player.radius * 0.45, 0, Math.PI * 2);
+    ctx.fillStyle = "#ffffff";
     ctx.fill();
     ctx.restore();
 
