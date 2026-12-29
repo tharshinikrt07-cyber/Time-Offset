@@ -8,13 +8,22 @@
   const overlayEl = document.getElementById("overlay");
   const overlayTitleEl = document.getElementById("overlayTitle");
   const overlaySubtitleEl = document.getElementById("overlaySubtitle");
-  const startButton = document.getElementById("startButton");
+  const menuViewEl = document.getElementById("menuView");
+  const howToPlayViewEl = document.getElementById("howToPlayView");
+  const levelSelectViewEl = document.getElementById("levelSelectView");
+  const playButton = document.getElementById("playButton");
+  const howToPlayButton = document.getElementById("howToPlayButton");
+  const levelSelectButton = document.getElementById("levelSelectButton");
+  const howToBackButton = document.getElementById("howToBackButton");
+  const levelBackButton = document.getElementById("levelBackButton");
+  const levelButtons = document.querySelectorAll(".level-btn");
 
   const keys = new Set();
 
   const state = {
     running: false,
     gameOver: false,
+    level: 1,
     score: 0,
     energy: 100,
     maxEnergy: 100,
@@ -70,7 +79,8 @@
     return hazards;
   }
 
-  function resetGame() {
+  function resetGame(level = state.level) {
+    state.level = level;
     state.running = true;
     state.gameOver = false;
     state.score = 0;
@@ -78,18 +88,25 @@
     state.offsetActive = false;
     state.player.x = canvas.width / 2;
     state.player.y = canvas.height / 2;
-    state.hazards = createHazards(4);
+    state.hazards = createHazards(3 + state.level);
     spawnShard();
     overlayEl.classList.add("hidden");
     updateHud();
+  }
+
+  function showMenuView(view) {
+    menuViewEl.classList.toggle("hidden", view !== "menu");
+    howToPlayViewEl.classList.toggle("hidden", view !== "howTo");
+    levelSelectViewEl.classList.toggle("hidden", view !== "levels");
   }
 
   function endGame() {
     state.running = false;
     state.gameOver = true;
     overlayTitleEl.textContent = "TIMELINE FRACTURED";
-    overlaySubtitleEl.textContent = `Final Score: ${state.score}. Press Start or R to try again.`;
-    startButton.textContent = "Play Again";
+    overlaySubtitleEl.textContent = `Level ${state.level} — Final Score: ${state.score}.`;
+    playButton.textContent = "Play Again";
+    showMenuView("menu");
     overlayEl.classList.remove("hidden");
   }
 
@@ -301,7 +318,18 @@
     keys.delete(e.code);
   });
 
-  startButton.addEventListener("click", resetGame);
+  playButton.addEventListener("click", () => resetGame(state.level));
+  howToPlayButton.addEventListener("click", () => showMenuView("howTo"));
+  levelSelectButton.addEventListener("click", () => showMenuView("levels"));
+  howToBackButton.addEventListener("click", () => showMenuView("menu"));
+  levelBackButton.addEventListener("click", () => showMenuView("menu"));
+
+  levelButtons.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const selectedLevel = Number(btn.dataset.level) || 1;
+      resetGame(selectedLevel);
+    });
+  });
 
   render();
   requestAnimationFrame(loop);

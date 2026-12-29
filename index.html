@@ -29,8 +29,34 @@
       <canvas id="gameCanvas" width="800" height="500"></canvas>
       <div id="overlay" class="overlay">
         <h1 id="overlayTitle">TIME OFFSET</h1>
-        <p id="overlaySubtitle">Move with WASD or Arrow Keys. Hold SPACE to shift Time Offset.</p>
-        <button id="startButton" type="button">Start Game</button>
+        <p id="overlaySubtitle">Shift time to outmaneuver hazards and collect temporal shards.</p>
+
+        <div id="menuView" class="menu-view">
+          <button id="playButton" class="btn-primary" type="button">Play</button>
+          <button id="howToPlayButton" class="btn-secondary" type="button">How to Play</button>
+          <button id="levelSelectButton" class="btn-secondary" type="button">Level Selection</button>
+        </div>
+
+        <div id="howToPlayView" class="sub-view hidden">
+          <h2>How to Play</h2>
+          <ul class="instructions-list">
+            <li>Move with <strong>WASD</strong> or <strong>Arrow Keys</strong>.</li>
+            <li>Hold <strong>SPACE</strong> to activate <strong>Time Offset</strong> and slow hazards.</li>
+            <li>Collect golden shards to score points and recharge energy.</li>
+            <li>Press <strong>R</strong> anytime to restart the current level.</li>
+          </ul>
+          <button id="howToBackButton" class="btn-secondary" type="button">Back</button>
+        </div>
+
+        <div id="levelSelectView" class="sub-view hidden">
+          <h2>Select Level</h2>
+          <div class="level-grid">
+            <button class="level-btn" data-level="1" type="button">Level 1<br /><span>Sector Alpha</span></button>
+            <button class="level-btn" data-level="2" type="button">Level 2<br /><span>Sector Beta</span></button>
+            <button class="level-btn" data-level="3" type="button">Level 3<br /><span>Sector Omega</span></button>
+          </div>
+          <button id="levelBackButton" class="btn-secondary" type="button">Back</button>
+        </div>
       </div>
     </div>
 

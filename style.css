@@ -134,22 +134,99 @@ body {
   line-height: 1.5;
 }
 
-#startButton {
-  margin-top: 6px;
-  padding: 10px 24px;
-  font-size: 1rem;
+.menu-view,
+.sub-view {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  max-width: 380px;
+}
+
+.sub-view.hidden,
+.menu-view.hidden {
+  display: none;
+}
+
+.sub-view h2 {
+  font-size: 1.3rem;
+  color: var(--accent-cyan);
+  letter-spacing: 0.06em;
+}
+
+.instructions-list {
+  list-style: none;
+  text-align: left;
+  color: var(--text-color);
+  font-size: 0.92rem;
+  line-height: 1.6;
+  background: rgba(19, 26, 42, 0.75);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  padding: 12px 16px;
+  width: 100%;
+}
+
+.level-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  width: 100%;
+}
+
+.btn-primary,
+.btn-secondary,
+.level-btn {
+  padding: 10px 22px;
+  font-size: 0.98rem;
   font-weight: 700;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: transform 0.12s ease, background-color 0.12s ease, border-color 0.12s ease;
+}
+
+.btn-primary {
+  width: 100%;
   color: #070a12;
   background-color: var(--accent-cyan);
   border: none;
-  border-radius: 8px;
-  cursor: pointer;
-  transition: transform 0.12s ease, background-color 0.12s ease;
 }
 
-#startButton:hover {
+.btn-primary:hover {
   transform: translateY(-1px);
   background-color: #4df5ff;
+}
+
+.btn-secondary {
+  width: 100%;
+  color: var(--text-color);
+  background-color: var(--panel-color);
+  border: 1px solid var(--border-color);
+}
+
+.btn-secondary:hover {
+  transform: translateY(-1px);
+  border-color: var(--accent-cyan);
+}
+
+.level-btn {
+  padding: 12px 8px;
+  color: var(--text-color);
+  background-color: var(--panel-color);
+  border: 1px solid var(--border-color);
+  font-size: 0.9rem;
+}
+
+.level-btn span {
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: var(--muted-color);
+}
+
+.level-btn:hover {
+  transform: translateY(-1px);
+  border-color: var(--accent-cyan);
 }
 
 .controls-hint {
