@@ -2,7 +2,10 @@
   const canvas = document.getElementById("gameCanvas");
   const ctx = canvas.getContext("2d");
 
+  const levelEl = document.getElementById("levelValue");
+  const timerEl = document.getElementById("timerValue");
   const scoreEl = document.getElementById("scoreValue");
+  const progressEl = document.getElementById("progressValue");
   const offsetStatusEl = document.getElementById("offsetStatus");
   const energyFillEl = document.getElementById("energyFill");
   const overlayEl = document.getElementById("overlay");
@@ -158,7 +161,11 @@
   }
 
   function updateHud() {
+    levelEl.textContent = `${state.level}/3`;
+    timerEl.textContent = `${state.elapsed.toFixed(1)}s`;
     scoreEl.textContent = String(state.score);
+    const progressPct = Math.round(((state.level - 1) / 3) * 100);
+    progressEl.textContent = `${progressPct}%`;
     energyFillEl.style.width = `${Math.max(0, state.energy)}%`;
     if (state.offsetActive) {
       offsetStatusEl.textContent = "OFFSET";
