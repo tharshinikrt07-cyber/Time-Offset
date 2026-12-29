@@ -121,6 +121,26 @@ body {
   border-color: var(--accent-cyan);
 }
 
+.status-badge {
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  padding: 5px 14px;
+  border-radius: 999px;
+}
+
+.win-badge {
+  color: #070a12;
+  background-color: #00ffaa;
+  box-shadow: 0 0 16px rgba(0, 255, 170, 0.45);
+}
+
+.retry-badge {
+  color: #ffffff;
+  background-color: var(--accent-pink);
+  box-shadow: 0 0 16px rgba(255, 51, 102, 0.45);
+}
+
 .canvas-container {
   position: relative;
   width: 100%;

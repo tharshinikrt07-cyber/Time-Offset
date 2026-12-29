@@ -17,13 +17,17 @@
   const howToPlayViewEl = document.getElementById("howToPlayView");
   const levelSelectViewEl = document.getElementById("levelSelectView");
   const winViewEl = document.getElementById("winView");
+  const retryViewEl = document.getElementById("retryView");
   const playButton = document.getElementById("playButton");
   const howToPlayButton = document.getElementById("howToPlayButton");
   const levelSelectButton = document.getElementById("levelSelectButton");
   const howToBackButton = document.getElementById("howToBackButton");
   const levelBackButton = document.getElementById("levelBackButton");
   const nextLevelButton = document.getElementById("nextLevelButton");
+  const winRestartButton = document.getElementById("winRestartButton");
   const winMenuButton = document.getElementById("winMenuButton");
+  const retryRestartButton = document.getElementById("retryRestartButton");
+  const retryMenuButton = document.getElementById("retryMenuButton");
   const levelButtons = document.querySelectorAll(".level-btn");
 
   const keys = new Set();
@@ -225,6 +229,7 @@
     howToPlayViewEl.classList.toggle("hidden", view !== "howTo");
     levelSelectViewEl.classList.toggle("hidden", view !== "levels");
     winViewEl.classList.toggle("hidden", view !== "win");
+    retryViewEl.classList.toggle("hidden", view !== "retry");
   }
 
   function winLevel() {
@@ -244,8 +249,7 @@
     state.gameOver = true;
     overlayTitleEl.textContent = "TIMELINE FRACTURED";
     overlaySubtitleEl.textContent = `Level ${state.level} — Final Score: ${state.score}.`;
-    playButton.textContent = "Play Again";
-    showMenuView("menu");
+    showMenuView("retry");
     overlayEl.classList.remove("hidden");
   }
 
@@ -791,7 +795,21 @@
     const nextLvl = state.level < 3 ? state.level + 1 : 1;
     resetGame(nextLvl);
   });
+  winRestartButton.addEventListener("click", () => {
+    playClick();
+    resetGame(state.level);
+  });
   winMenuButton.addEventListener("click", () => {
+    playClick();
+    overlayTitleEl.textContent = "TIME OFFSET";
+    overlaySubtitleEl.textContent = "Shift time to outmaneuver hazards and collect temporal shards.";
+    showMenuView("menu");
+  });
+  retryRestartButton.addEventListener("click", () => {
+    playClick();
+    resetGame(state.level);
+  });
+  retryMenuButton.addEventListener("click", () => {
     playClick();
     overlayTitleEl.textContent = "TIME OFFSET";
     overlaySubtitleEl.textContent = "Shift time to outmaneuver hazards and collect temporal shards.";
