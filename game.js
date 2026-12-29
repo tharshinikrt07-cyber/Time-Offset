@@ -182,6 +182,10 @@
   }
 
   function resetGame(level = state.level) {
+    keys.clear();
+    if (document.activeElement instanceof HTMLElement) {
+      document.activeElement.blur();
+    }
     state.level = level;
     state.running = true;
     state.gameOver = false;
