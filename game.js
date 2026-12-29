@@ -143,7 +143,27 @@
     state.player.vx = 0;
     state.player.vy = 0;
     state.player.grounded = false;
-    state.hazards = state.level === 1 ? [] : createHazards(1 + state.level);
+
+    if (state.level === 1) {
+      state.echoDelay = 0.8;
+      state.hazards = [];
+      state.obstacles = [];
+    } else if (state.level === 2) {
+      state.echoDelay = 0.95;
+      state.hazards = createHazards(2);
+      state.obstacles = [
+        { x: 240, y: 315, w: 46, h: 14, vx: 85, minX: 160, maxX: 590 },
+        { x: 380, y: 195, w: 46, h: 14, vx: -95, minX: 200, maxX: 560 },
+      ];
+    } else {
+      state.echoDelay = 0.85;
+      state.hazards = createHazards(4);
+      state.obstacles = [
+        { x: 250, y: 315, w: 46, h: 14, vx: 120, minX: 160, maxX: 590 },
+        { x: 350, y: 195, w: 46, h: 14, vx: -135, minX: 200, maxX: 560 },
+      ];
+    }
+
     spawnShard();
     overlayEl.classList.add("hidden");
     updateHud();
