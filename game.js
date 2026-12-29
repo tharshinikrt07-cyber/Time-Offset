@@ -45,6 +45,11 @@
       x: 140,
       y: 440,
     },
+    echo2: {
+      active: false,
+      x: 140,
+      y: 440,
+    },
     player: {
       x: 140,
       y: 440,
@@ -138,6 +143,7 @@
     state.elapsed = 0;
     state.history = [];
     state.echo.active = false;
+    state.echo2.active = false;
     state.player.x = 140;
     state.player.y = canvas.height - state.player.radius - 10;
     state.player.vx = 0;
@@ -152,15 +158,16 @@
       state.echoDelay = 0.95;
       state.hazards = createHazards(2);
       state.obstacles = [
-        { x: 240, y: 315, w: 46, h: 14, vx: 85, minX: 160, maxX: 590 },
-        { x: 380, y: 195, w: 46, h: 14, vx: -95, minX: 200, maxX: 560 },
+        { x: 240, y: 315, w: 46, h: 14, vx: 85, minX: 160, maxX: 590, trail: [] },
+        { x: 380, y: 195, w: 46, h: 14, vx: -95, minX: 200, maxX: 560, trail: [] },
+        { x: 180, y: 410, w: 54, h: 14, vx: 75, minX: 100, maxX: 680, trail: [] },
       ];
     } else {
       state.echoDelay = 0.85;
       state.hazards = createHazards(4);
       state.obstacles = [
-        { x: 250, y: 315, w: 46, h: 14, vx: 120, minX: 160, maxX: 590 },
-        { x: 350, y: 195, w: 46, h: 14, vx: -135, minX: 200, maxX: 560 },
+        { x: 250, y: 315, w: 46, h: 14, vx: 120, minX: 160, maxX: 590, trail: [] },
+        { x: 350, y: 195, w: 46, h: 14, vx: -135, minX: 200, maxX: 560, trail: [] },
       ];
     }
 
@@ -289,16 +296,33 @@
     p.x = Math.max(p.radius, Math.min(canvas.width - p.radius, p.x));
     p.y = Math.max(p.radius, p.y);
 
-    // Record movement history & replay Time Echo after delay
+    // Record movement history & replay Time Echoes after delay
     state.history.push({ x: p.x, y: p.y, t: state.elapsed });
-    const targetTime = state.elapsed - state.echoDelay;
-    while (state.history.length > 1 && state.history[1].t <= targetTime) {
+    const maxHistoryTime = state.elapsed - 1.8;
+    while (state.history.length > 1 && state.history[1].t <= maxHistoryTime) {
       state.history.shift();
     }
-    if (state.history.length > 0 && state.history[0].t <= targetTime) {
+
+    const sampleHistory = (delay) => {
+      const target = state.elapsed - delay;
+      for (let i = state.history.length - 1; i >= 0; i--) {
+        if (state.history[i].t <= target) return state.history[i];
+      }
+      return null;
+    };
+
+    const e1 = sampleHistory(state.echoDelay);
+    if (e1) {
       state.echo.active = true;
-      state.echo.x = state.history[0].x;
-      state.echo.y = state.history[0].y;
+      state.echo.x = e1.x;
+      state.echo.y = e1.y;
+    }
+
+    const e2 = state.level >= 2 ? sampleHistory(1.6) : null;
+    if (e2) {
+      state.echo2.active = true;
+      state.echo2.x = e2.x;
+      state.echo2.y = e2.y;
     }
 
     // Moving obstacles with simple AABB-circle collision detection (disabled in Tutorial Level 1)
@@ -361,7 +385,10 @@
       ent.x - p.radius < state.plate.x + state.plate.w &&
       Math.abs(ent.y + p.radius - state.plate.y) < 16;
 
-    state.plate.pressed = onPlate(p) || (state.echo.active && onPlate(state.echo));
+    state.plate.pressed =
+      onPlate(p) ||
+      (state.echo.active && onPlate(state.echo)) ||
+      (state.echo2.active && onPlate(state.echo2));
     state.gate.open = state.plate.pressed;
 
     // Block player at Temporal Gate if closed
@@ -596,6 +623,22 @@
       ctx.fill();
       ctx.lineWidth = 2;
       ctx.strokeStyle = "#e9d5ff";
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Secondary Time-delayed Echo (Level 2+)
+    if (state.echo2.active) {
+      ctx.save();
+      ctx.globalAlpha = 0.35;
+      ctx.shadowColor = "#38bdf8";
+      ctx.shadowBlur = 12;
+      ctx.beginPath();
+      ctx.arc(state.echo2.x, state.echo2.y, state.player.radius * 0.9, 0, Math.PI * 2);
+      ctx.fillStyle = "#38bdf8";
+      ctx.fill();
+      ctx.lineWidth = 1.5;
+      ctx.strokeStyle = "#bae6fd";
       ctx.stroke();
       ctx.restore();
     }
