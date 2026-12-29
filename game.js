@@ -30,10 +30,21 @@
     offsetActive: false,
     lastTime: 0,
     player: {
-      x: canvas.width / 2,
-      y: canvas.height / 2,
+      x: 140,
+      y: 440,
+      vx: 0,
+      vy: 0,
       radius: 14,
       speed: 260,
+      jumpForce: -520,
+      gravity: 1150,
+      grounded: false,
+    },
+    goal: {
+      x: 545,
+      y: 122,
+      radius: 18,
+      pulse: 0,
     },
     shard: {
       x: 160,
@@ -86,9 +97,12 @@
     state.score = 0;
     state.energy = state.maxEnergy;
     state.offsetActive = false;
-    state.player.x = canvas.width / 2;
-    state.player.y = canvas.height / 2;
-    state.hazards = createHazards(3 + state.level);
+    state.player.x = 140;
+    state.player.y = canvas.height - state.player.radius - 10;
+    state.player.vx = 0;
+    state.player.vy = 0;
+    state.player.grounded = false;
+    state.hazards = createHazards(2 + state.level);
     spawnShard();
     overlayEl.classList.add("hidden");
     updateHud();
@@ -138,25 +152,43 @@
     }
 
     const worldScale = state.offsetActive ? 0.25 : 1;
+    state.goal.pulse += dt * 4;
 
-    let dx = 0;
-    let dy = 0;
-    if (keys.has("KeyW") || keys.has("ArrowUp")) dy -= 1;
-    if (keys.has("KeyS") || keys.has("ArrowDown")) dy += 1;
-    if (keys.has("KeyA") || keys.has("ArrowLeft")) dx -= 1;
-    if (keys.has("KeyD") || keys.has("ArrowRight")) dx += 1;
+    const p = state.player;
+    let moveX = 0;
+    if (keys.has("KeyA") || keys.has("ArrowLeft")) moveX -= 1;
+    if (keys.has("KeyD") || keys.has("ArrowRight")) moveX += 1;
 
-    if (dx !== 0 || dy !== 0) {
-      const len = Math.hypot(dx, dy);
-      dx /= len;
-      dy /= len;
-      state.player.x += dx * state.player.speed * dt;
-      state.player.y += dy * state.player.speed * dt;
+    p.vx = moveX * p.speed;
+    if ((keys.has("KeyW") || keys.has("ArrowUp")) && p.grounded) {
+      p.vy = p.jumpForce;
+      p.grounded = false;
     }
 
-    const r = state.player.radius;
-    state.player.x = Math.max(r, Math.min(canvas.width - r, state.player.x));
-    state.player.y = Math.max(r, Math.min(canvas.height - r, state.player.y));
+    p.vy += p.gravity * dt;
+    p.x += p.vx * dt;
+    const prevBottom = p.y + p.radius;
+    p.y += p.vy * dt;
+    p.grounded = false;
+
+    // Platform collisions (landing on top)
+    for (const plat of state.platforms) {
+      const withinX = p.x + p.radius * 0.6 > plat.x && p.x - p.radius * 0.6 < plat.x + plat.w;
+      if (p.vy >= 0 && withinX && prevBottom <= plat.y + 6 && p.y + p.radius >= plat.y) {
+        p.y = plat.y - p.radius;
+        p.vy = 0;
+        p.grounded = true;
+      }
+    }
+
+    // Floor & wall bounds
+    if (p.y + p.radius >= canvas.height) {
+      p.y = canvas.height - p.radius;
+      p.vy = 0;
+      p.grounded = true;
+    }
+    p.x = Math.max(p.radius, Math.min(canvas.width - p.radius, p.x));
+    p.y = Math.max(p.radius, p.y);
 
     for (const h of state.hazards) {
       h.x += h.vx * dt * worldScale;
@@ -186,6 +218,18 @@
       state.score += 10;
       state.energy = Math.min(state.maxEnergy, state.energy + 15);
       spawnShard();
+    }
+
+    // Goal point check
+    const goalDist = Math.hypot(
+      state.player.x - state.goal.x,
+      state.player.y - state.goal.y
+    );
+    if (goalDist < state.player.radius + state.goal.radius) {
+      state.score += 50;
+      state.level = (state.level % 3) + 1;
+      resetGame(state.level);
+      return;
     }
 
     updateHud();
@@ -260,6 +304,25 @@
       ctx.fillRect(plat.x + 8, plat.y + 2, plat.w - 16, 2);
       ctx.restore();
     }
+
+    // Glowing goal point
+    const goalGlow = 16 + Math.sin(state.goal.pulse) * 6;
+    ctx.save();
+    ctx.shadowColor = "#00ffaa";
+    ctx.shadowBlur = goalGlow;
+    ctx.beginPath();
+    ctx.arc(state.goal.x, state.goal.y, state.goal.radius, 0, Math.PI * 2);
+    ctx.fillStyle = "rgba(0, 255, 170, 0.22)";
+    ctx.fill();
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = "#00ffaa";
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(state.goal.x, state.goal.y, 7, 0, Math.PI * 2);
+    ctx.fillStyle = "#ffffff";
+    ctx.fill();
+    ctx.restore();
 
     // Shard
     ctx.save();
