@@ -31,6 +31,20 @@
       y: 140,
       radius: 10,
     },
+    platforms: [
+      { x: 90, y: 360, w: 170, h: 16, color: "#00f0ff" },
+      { x: 315, y: 270, w: 170, h: 16, color: "#38bdf8" },
+      { x: 540, y: 360, w: 170, h: 16, color: "#00f0ff" },
+      { x: 180, y: 150, w: 150, h: 14, color: "#a855f7" },
+      { x: 470, y: 150, w: 150, h: 14, color: "#a855f7" },
+    ],
+    bgParticles: Array.from({ length: 36 }, () => ({
+      x: Math.random() * canvas.width,
+      y: Math.random() * canvas.height,
+      r: 1 + Math.random() * 1.8,
+      speed: 8 + Math.random() * 18,
+      alpha: 0.25 + Math.random() * 0.55,
+    })),
     hazards: [],
   };
 
@@ -161,13 +175,39 @@
   }
 
   function render() {
-    ctx.fillStyle = state.offsetActive ? "#120c22" : "#070a12";
+    // Futuristic gradient backdrop
+    const bgGrad = ctx.createLinearGradient(0, 0, 0, canvas.height);
+    if (state.offsetActive) {
+      bgGrad.addColorStop(0, "#140926");
+      bgGrad.addColorStop(0.55, "#1b0f33");
+      bgGrad.addColorStop(1, "#090612");
+    } else {
+      bgGrad.addColorStop(0, "#060b18");
+      bgGrad.addColorStop(0.55, "#0b1428");
+      bgGrad.addColorStop(1, "#050811");
+    }
+    ctx.fillStyle = bgGrad;
     ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-    // Subtle grid
+    // Ambient floating particles
+    for (const p of state.bgParticles) {
+      p.y -= p.speed * (state.offsetActive ? 0.004 : 0.016);
+      if (p.y < 0) {
+        p.y = canvas.height;
+        p.x = Math.random() * canvas.width;
+      }
+      ctx.fillStyle = state.offsetActive
+        ? `rgba(255, 51, 102, ${p.alpha})`
+        : `rgba(0, 240, 255, ${p.alpha})`;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Perspective-style subtle grid
     ctx.strokeStyle = state.offsetActive
-      ? "rgba(255, 51, 102, 0.12)"
-      : "rgba(0, 240, 255, 0.08)";
+      ? "rgba(255, 51, 102, 0.14)"
+      : "rgba(0, 240, 255, 0.09)";
     ctx.lineWidth = 1;
     const gridSize = 40;
     for (let x = 0; x <= canvas.width; x += gridSize) {
@@ -183,25 +223,58 @@
       ctx.stroke();
     }
 
+    // Glowing futuristic platforms
+    for (const plat of state.platforms) {
+      ctx.save();
+      ctx.shadowColor = state.offsetActive ? "#ff3366" : plat.color;
+      ctx.shadowBlur = 16;
+      ctx.fillStyle = "rgba(15, 23, 42, 0.9)";
+      ctx.strokeStyle = state.offsetActive ? "#ff3366" : plat.color;
+      ctx.lineWidth = 2;
+
+      ctx.beginPath();
+      ctx.roundRect(plat.x, plat.y, plat.w, plat.h, 6);
+      ctx.fill();
+      ctx.stroke();
+
+      // Inner top highlight
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = "rgba(255, 255, 255, 0.35)";
+      ctx.fillRect(plat.x + 8, plat.y + 2, plat.w - 16, 2);
+      ctx.restore();
+    }
+
     // Shard
+    ctx.save();
+    ctx.shadowColor = "#ffd166";
+    ctx.shadowBlur = 14;
     ctx.beginPath();
     ctx.arc(state.shard.x, state.shard.y, state.shard.radius, 0, Math.PI * 2);
     ctx.fillStyle = "#ffd166";
     ctx.fill();
+    ctx.restore();
 
     // Hazards
     for (const h of state.hazards) {
+      ctx.save();
+      ctx.shadowColor = "#ff3366";
+      ctx.shadowBlur = 12;
       ctx.beginPath();
       ctx.arc(h.x, h.y, h.radius, 0, Math.PI * 2);
       ctx.fillStyle = "#ff3366";
       ctx.fill();
+      ctx.restore();
     }
 
     // Player
+    ctx.save();
+    ctx.shadowColor = state.offsetActive ? "#ffffff" : "#00f0ff";
+    ctx.shadowBlur = 14;
     ctx.beginPath();
     ctx.arc(state.player.x, state.player.y, state.player.radius, 0, Math.PI * 2);
     ctx.fillStyle = state.offsetActive ? "#ffffff" : "#00f0ff";
     ctx.fill();
+    ctx.restore();
   }
 
   function loop(timestamp) {
