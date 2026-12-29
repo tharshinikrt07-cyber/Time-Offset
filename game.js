@@ -196,6 +196,7 @@
     state.level = level;
     state.running = true;
     state.gameOver = false;
+    state.lastTime = 0;
     state.score = 0;
     state.energy = state.maxEnergy;
     state.offsetActive = false;
@@ -765,11 +766,15 @@
 
   function loop(timestamp) {
     if (!state.lastTime) state.lastTime = timestamp;
-    const dt = Math.min(0.05, (timestamp - state.lastTime) / 1000);
+    const dt = Math.min(0.05, Math.max(0, (timestamp - state.lastTime) / 1000));
     state.lastTime = timestamp;
 
-    update(dt);
-    render();
+    try {
+      update(dt);
+      render();
+    } catch (err) {
+      console.error("Game loop error:", err);
+    }
     requestAnimationFrame(loop);
   }
 
