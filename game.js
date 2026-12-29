@@ -35,10 +35,13 @@
       vx: 0,
       vy: 0,
       radius: 14,
-      speed: 260,
+      speed: 280,
+      accel: 1800,
+      friction: 1600,
       jumpForce: -520,
       gravity: 1150,
       grounded: false,
+      coyoteTimer: 0,
     },
     goal: {
       x: 545,
@@ -159,10 +162,31 @@
     if (keys.has("KeyA") || keys.has("ArrowLeft")) moveX -= 1;
     if (keys.has("KeyD") || keys.has("ArrowRight")) moveX += 1;
 
-    p.vx = moveX * p.speed;
-    if ((keys.has("KeyW") || keys.has("ArrowUp")) && p.grounded) {
+    // Smooth horizontal acceleration & deceleration
+    if (moveX !== 0) {
+      p.vx += moveX * p.accel * dt;
+      if (Math.abs(p.vx) > p.speed) {
+        p.vx = moveX * p.speed;
+      }
+    } else {
+      const decel = p.friction * dt;
+      if (Math.abs(p.vx) <= decel) {
+        p.vx = 0;
+      } else {
+        p.vx -= Math.sign(p.vx) * decel;
+      }
+    }
+
+    if (p.grounded) {
+      p.coyoteTimer = 0.1;
+    } else {
+      p.coyoteTimer = Math.max(0, p.coyoteTimer - dt);
+    }
+
+    if ((keys.has("KeyW") || keys.has("ArrowUp")) && p.coyoteTimer > 0) {
       p.vy = p.jumpForce;
       p.grounded = false;
+      p.coyoteTimer = 0;
     }
 
     p.vy += p.gravity * dt;
