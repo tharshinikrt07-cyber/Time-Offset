@@ -29,6 +29,14 @@
     maxEnergy: 100,
     offsetActive: false,
     lastTime: 0,
+    elapsed: 0,
+    echoDelay: 0.8,
+    history: [],
+    echo: {
+      active: false,
+      x: 140,
+      y: 440,
+    },
     player: {
       x: 140,
       y: 440,
@@ -100,6 +108,9 @@
     state.score = 0;
     state.energy = state.maxEnergy;
     state.offsetActive = false;
+    state.elapsed = 0;
+    state.history = [];
+    state.echo.active = false;
     state.player.x = 140;
     state.player.y = canvas.height - state.player.radius - 10;
     state.player.vx = 0;
@@ -155,6 +166,7 @@
     }
 
     const worldScale = state.offsetActive ? 0.25 : 1;
+    state.elapsed += dt;
     state.goal.pulse += dt * 4;
 
     const p = state.player;
@@ -213,6 +225,18 @@
     }
     p.x = Math.max(p.radius, Math.min(canvas.width - p.radius, p.x));
     p.y = Math.max(p.radius, p.y);
+
+    // Record movement history & replay Time Echo after delay
+    state.history.push({ x: p.x, y: p.y, t: state.elapsed });
+    const targetTime = state.elapsed - state.echoDelay;
+    while (state.history.length > 1 && state.history[1].t <= targetTime) {
+      state.history.shift();
+    }
+    if (state.history.length > 0 && state.history[0].t <= targetTime) {
+      state.echo.active = true;
+      state.echo.x = state.history[0].x;
+      state.echo.y = state.history[0].y;
+    }
 
     for (const h of state.hazards) {
       h.x += h.vx * dt * worldScale;
@@ -367,6 +391,22 @@
       ctx.arc(h.x, h.y, h.radius, 0, Math.PI * 2);
       ctx.fillStyle = "#ff3366";
       ctx.fill();
+      ctx.restore();
+    }
+
+    // Time-delayed Echo (repeats previous movement after short delay)
+    if (state.echo.active) {
+      ctx.save();
+      ctx.globalAlpha = 0.45;
+      ctx.shadowColor = "#a855f7";
+      ctx.shadowBlur = 14;
+      ctx.beginPath();
+      ctx.arc(state.echo.x, state.echo.y, state.player.radius, 0, Math.PI * 2);
+      ctx.fillStyle = "#a855f7";
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = "#e9d5ff";
+      ctx.stroke();
       ctx.restore();
     }
 
