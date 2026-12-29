@@ -204,20 +204,14 @@
       state.echoDelay = 0.8;
       state.hazards = [];
       state.obstacles = [];
-    } else if (state.level === 2) {
+    } else {
+      state.level = 2;
       state.echoDelay = 0.95;
       state.hazards = createHazards(2);
       state.obstacles = [
         { x: 240, y: 315, w: 46, h: 14, vx: 85, minX: 160, maxX: 590, trail: [] },
         { x: 380, y: 195, w: 46, h: 14, vx: -95, minX: 200, maxX: 560, trail: [] },
         { x: 180, y: 410, w: 54, h: 14, vx: 75, minX: 100, maxX: 680, trail: [] },
-      ];
-    } else {
-      state.echoDelay = 0.85;
-      state.hazards = createHazards(4);
-      state.obstacles = [
-        { x: 250, y: 315, w: 46, h: 14, vx: 120, minX: 160, maxX: 590, trail: [] },
-        { x: 350, y: 195, w: 46, h: 14, vx: -135, minX: 200, maxX: 560, trail: [] },
       ];
     }
 
@@ -239,9 +233,15 @@
     state.score += 50;
     playWin();
     updateHud();
-    overlayTitleEl.textContent = `LEVEL ${state.level} COMPLETE!`;
+    if (state.level < 2) {
+      overlayTitleEl.textContent = "LEVEL 1 COMPLETE!";
+      nextLevelButton.textContent = "Next Level";
+    } else {
+      overlayTitleEl.textContent = "GAME COMPLETE!";
+      progressEl.textContent = "100%";
+      nextLevelButton.textContent = "Play Again (Level 1)";
+    }
     overlaySubtitleEl.textContent = `Time: ${state.elapsed.toFixed(1)}s  |  Score: ${state.score}`;
-    nextLevelButton.textContent = state.level < 3 ? "Next Level" : "Play Again (Level 1)";
     showMenuView("win");
     overlayEl.classList.remove("hidden");
   }
@@ -256,10 +256,10 @@
   }
 
   function updateHud() {
-    levelEl.textContent = `${state.level}/3`;
+    levelEl.textContent = `${state.level}/2`;
     timerEl.textContent = `${state.elapsed.toFixed(1)}s`;
     scoreEl.textContent = String(state.score);
-    const progressPct = Math.round(((state.level - 1) / 3) * 100);
+    const progressPct = Math.round(((state.level - 1) / 2) * 100);
     progressEl.textContent = `${progressPct}%`;
     energyFillEl.style.width = `${Math.max(0, state.energy)}%`;
     if (state.offsetActive) {
@@ -794,7 +794,7 @@
   });
   nextLevelButton.addEventListener("click", () => {
     playClick();
-    const nextLvl = state.level < 3 ? state.level + 1 : 1;
+    const nextLvl = state.level < 2 ? state.level + 1 : 1;
     resetGame(nextLvl);
   });
   winRestartButton.addEventListener("click", () => {
