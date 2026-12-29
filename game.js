@@ -96,6 +96,7 @@
         vx: Math.cos(angle) * speed,
         vy: Math.sin(angle) * speed,
         radius: 16,
+        trail: [],
       });
     }
     return hazards;
@@ -239,6 +240,10 @@
     }
 
     for (const h of state.hazards) {
+      h.trail.push({ x: h.x, y: h.y });
+      if (h.trail.length > 24) {
+        h.trail.shift();
+      }
       h.x += h.vx * dt * worldScale;
       h.y += h.vy * dt * worldScale;
 
@@ -382,8 +387,33 @@
     ctx.fill();
     ctx.restore();
 
-    // Hazards
+    // Hazards & their glowing delayed copies
     for (const h of state.hazards) {
+      if (h.trail.length > 0) {
+        const delayed = h.trail[0];
+        ctx.save();
+        ctx.globalAlpha = state.offsetActive ? 0.55 : 0.28;
+        ctx.shadowColor = "#ff77aa";
+        ctx.shadowBlur = 16;
+        ctx.beginPath();
+        ctx.arc(delayed.x, delayed.y, h.radius * 0.9, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(255, 51, 102, 0.35)";
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = "#ff99cc";
+        ctx.stroke();
+
+        // Subtle temporal tether between delayed copy and live hazard
+        ctx.beginPath();
+        ctx.setLineDash([4, 4]);
+        ctx.moveTo(delayed.x, delayed.y);
+        ctx.lineTo(h.x, h.y);
+        ctx.strokeStyle = "rgba(255, 153, 204, 0.45)";
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+        ctx.restore();
+      }
+
       ctx.save();
       ctx.shadowColor = "#ff3366";
       ctx.shadowBlur = 12;
