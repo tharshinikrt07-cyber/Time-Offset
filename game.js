@@ -8,6 +8,7 @@
   const progressEl = document.getElementById("progressValue");
   const offsetStatusEl = document.getElementById("offsetStatus");
   const energyFillEl = document.getElementById("energyFill");
+  const hintButton = document.getElementById("hintButton");
   const overlayEl = document.getElementById("overlay");
   const overlayTitleEl = document.getElementById("overlayTitle");
   const overlaySubtitleEl = document.getElementById("overlaySubtitle");
@@ -26,6 +27,7 @@
   const state = {
     running: false,
     gameOver: false,
+    showHint: false,
     level: 1,
     score: 0,
     energy: 100,
@@ -589,6 +591,27 @@
       );
       ctx.restore();
     }
+
+    // Puzzle Hint banner
+    if (state.showHint) {
+      ctx.save();
+      ctx.fillStyle = "rgba(19, 26, 42, 0.9)";
+      ctx.fillRect(40, canvas.height - 54, canvas.width - 80, 38);
+      ctx.strokeStyle = "#ffd166";
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(40, canvas.height - 54, canvas.width - 80, 38);
+
+      ctx.fillStyle = "#ffd166";
+      ctx.font = "600 13px system-ui, -apple-system, sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(
+        "HINT: Step on the yellow Pressure Plate, then jump up to the Goal while your purple Time Echo holds it open!",
+        canvas.width / 2,
+        canvas.height - 35
+      );
+      ctx.restore();
+    }
   }
 
   function loop(timestamp) {
@@ -620,6 +643,9 @@
   levelSelectButton.addEventListener("click", () => showMenuView("levels"));
   howToBackButton.addEventListener("click", () => showMenuView("menu"));
   levelBackButton.addEventListener("click", () => showMenuView("menu"));
+  hintButton.addEventListener("click", () => {
+    state.showHint = !state.showHint;
+  });
 
   levelButtons.forEach((btn) => {
     btn.addEventListener("click", () => {
