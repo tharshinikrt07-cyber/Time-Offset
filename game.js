@@ -292,6 +292,27 @@
     ctx.fillStyle = state.offsetActive ? "#ffffff" : "#00f0ff";
     ctx.fill();
     ctx.restore();
+
+    // In-game gameplay instruction & keyboard controls bar
+    if (state.running) {
+      ctx.save();
+      ctx.fillStyle = "rgba(7, 10, 18, 0.72)";
+      ctx.fillRect(12, 10, canvas.width - 24, 30);
+      ctx.strokeStyle = "rgba(0, 240, 255, 0.25)";
+      ctx.lineWidth = 1;
+      ctx.strokeRect(12, 10, canvas.width - 24, 30);
+
+      ctx.fillStyle = "#e6edf7";
+      ctx.font = "600 12px system-ui, -apple-system, sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(
+        "Goal: Collect golden shards & avoid red hazards   |   WASD / Arrows: Move   |   Hold SPACE: Time Offset   |   R: Restart",
+        canvas.width / 2,
+        25
+      );
+      ctx.restore();
+    }
   }
 
   function loop(timestamp) {
