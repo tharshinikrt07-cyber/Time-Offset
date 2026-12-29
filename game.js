@@ -192,6 +192,8 @@
     state.history = [];
     state.echo.active = false;
     state.echo2.active = false;
+    state.plate.pressed = false;
+    state.gate.open = false;
     state.player.x = 140;
     state.player.y = canvas.height - state.player.radius - 10;
     state.player.vx = 0;
