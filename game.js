@@ -9,6 +9,7 @@
   const offsetStatusEl = document.getElementById("offsetStatus");
   const energyFillEl = document.getElementById("energyFill");
   const hintButton = document.getElementById("hintButton");
+  const muteButton = document.getElementById("muteButton");
   const overlayEl = document.getElementById("overlay");
   const overlayTitleEl = document.getElementById("overlayTitle");
   const overlaySubtitleEl = document.getElementById("overlaySubtitle");
@@ -31,6 +32,7 @@
     running: false,
     gameOver: false,
     showHint: false,
+    muted: false,
     level: 1,
     score: 0,
     energy: 100,
@@ -110,6 +112,48 @@
     hazards: [],
   };
 
+  let audioCtx = null;
+  function getAudioCtx() {
+    if (!audioCtx) {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (AudioCtx) audioCtx = new AudioCtx();
+    }
+    return audioCtx;
+  }
+
+  function playTone(freq, duration, type = "sine", gainVal = 0.08, endFreq = null) {
+    if (state.muted) return;
+    const ctxAudio = getAudioCtx();
+    if (!ctxAudio) return;
+    const osc = ctxAudio.createOscillator();
+    const gain = ctxAudio.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, ctxAudio.currentTime);
+    if (endFreq !== null) {
+      osc.frequency.exponentialRampToValueAtTime(endFreq, ctxAudio.currentTime + duration);
+    }
+    gain.gain.setValueAtTime(gainVal, ctxAudio.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctxAudio.currentTime + duration);
+    osc.connect(gain);
+    gain.connect(ctxAudio.destination);
+    osc.start();
+    osc.stop(ctxAudio.currentTime + duration);
+  }
+
+  function playClick() {
+    playTone(520, 0.06, "triangle", 0.07, 680);
+  }
+
+  function playJump() {
+    playTone(240, 0.14, "sine", 0.08, 520);
+  }
+
+  function playWin() {
+    playTone(440, 0.12, "triangle", 0.09);
+    setTimeout(() => playTone(554, 0.12, "triangle", 0.09), 110);
+    setTimeout(() => playTone(659, 0.22, "triangle", 0.1), 220);
+  }
+
   function spawnShard() {
     const margin = 40;
     state.shard.x = margin + Math.random() * (canvas.width - margin * 2);
@@ -186,6 +230,7 @@
   function winLevel() {
     state.running = false;
     state.score += 50;
+    playWin();
     updateHud();
     overlayTitleEl.textContent = `LEVEL ${state.level} COMPLETE!`;
     overlaySubtitleEl.textContent = `Time: ${state.elapsed.toFixed(1)}s  |  Score: ${state.score}`;
@@ -269,6 +314,7 @@
       p.vy = p.jumpForce;
       p.grounded = false;
       p.coyoteTimer = 0;
+      playJump();
     }
 
     p.vy += p.gravity * dt;
@@ -720,26 +766,50 @@
     keys.delete(e.code);
   });
 
-  playButton.addEventListener("click", () => resetGame(state.level));
-  howToPlayButton.addEventListener("click", () => showMenuView("howTo"));
-  levelSelectButton.addEventListener("click", () => showMenuView("levels"));
-  howToBackButton.addEventListener("click", () => showMenuView("menu"));
-  levelBackButton.addEventListener("click", () => showMenuView("menu"));
+  playButton.addEventListener("click", () => {
+    playClick();
+    resetGame(state.level);
+  });
+  howToPlayButton.addEventListener("click", () => {
+    playClick();
+    showMenuView("howTo");
+  });
+  levelSelectButton.addEventListener("click", () => {
+    playClick();
+    showMenuView("levels");
+  });
+  howToBackButton.addEventListener("click", () => {
+    playClick();
+    showMenuView("menu");
+  });
+  levelBackButton.addEventListener("click", () => {
+    playClick();
+    showMenuView("menu");
+  });
   nextLevelButton.addEventListener("click", () => {
+    playClick();
     const nextLvl = state.level < 3 ? state.level + 1 : 1;
     resetGame(nextLvl);
   });
   winMenuButton.addEventListener("click", () => {
+    playClick();
     overlayTitleEl.textContent = "TIME OFFSET";
     overlaySubtitleEl.textContent = "Shift time to outmaneuver hazards and collect temporal shards.";
     showMenuView("menu");
   });
   hintButton.addEventListener("click", () => {
+    playClick();
     state.showHint = !state.showHint;
+  });
+  muteButton.addEventListener("click", () => {
+    state.muted = !state.muted;
+    muteButton.textContent = state.muted ? "Sound: OFF" : "Sound: ON";
+    if (!state.muted) playClick();
   });
 
   levelButtons.forEach((btn) => {
     btn.addEventListener("click", () => {
+      playClick();
       const selectedLevel = Number(btn.dataset.level) || 1;
       resetGame(selectedLevel);
     });

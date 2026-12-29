@@ -104,6 +104,23 @@ body {
   opacity: 0.9;
 }
 
+.btn-mute {
+  padding: 6px 10px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--text-color);
+  background-color: var(--panel-color);
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  cursor: pointer;
+  transition: transform 0.12s ease, border-color 0.12s ease;
+}
+
+.btn-mute:hover {
+  transform: translateY(-1px);
+  border-color: var(--accent-cyan);
+}
+
 .canvas-container {
   position: relative;
   width: 100%;
