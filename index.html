@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Time Offset</title>
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <main class="game-wrapper">
+    <header class="hud">
+      <div class="hud-item">
+        <span class="label">SCORE</span>
+        <span id="scoreValue" class="value">0</span>
+      </div>
+      <div class="hud-item">
+        <span class="label">OFFSET</span>
+        <span id="offsetStatus" class="value status-normal">NORMAL</span>
+      </div>
+      <div class="hud-item">
+        <span class="label">ENERGY</span>
+        <div class="energy-bar">
+          <div id="energyFill" class="energy-fill"></div>
+        </div>
+      </div>
+    </header>
+
+    <div class="canvas-container">
+      <canvas id="gameCanvas" width="800" height="500"></canvas>
+      <div id="overlay" class="overlay">
+        <h1 id="overlayTitle">TIME OFFSET</h1>
+        <p id="overlaySubtitle">Move with WASD or Arrow Keys. Hold SPACE to shift Time Offset.</p>
+        <button id="startButton" type="button">Start Game</button>
+      </div>
+    </div>
+
+    <footer class="controls-hint">
+      <span>Move: WASD / Arrows</span>
+      <span>Time Offset: Hold Space</span>
+      <span>Restart: R</span>
+    </footer>
+  </main>
+
+  <script src="./game.js"></script>
+</body>
+</html>
