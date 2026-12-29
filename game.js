@@ -15,11 +15,14 @@
   const menuViewEl = document.getElementById("menuView");
   const howToPlayViewEl = document.getElementById("howToPlayView");
   const levelSelectViewEl = document.getElementById("levelSelectView");
+  const winViewEl = document.getElementById("winView");
   const playButton = document.getElementById("playButton");
   const howToPlayButton = document.getElementById("howToPlayButton");
   const levelSelectButton = document.getElementById("levelSelectButton");
   const howToBackButton = document.getElementById("howToBackButton");
   const levelBackButton = document.getElementById("levelBackButton");
+  const nextLevelButton = document.getElementById("nextLevelButton");
+  const winMenuButton = document.getElementById("winMenuButton");
   const levelButtons = document.querySelectorAll(".level-btn");
 
   const keys = new Set();
@@ -150,6 +153,18 @@
     menuViewEl.classList.toggle("hidden", view !== "menu");
     howToPlayViewEl.classList.toggle("hidden", view !== "howTo");
     levelSelectViewEl.classList.toggle("hidden", view !== "levels");
+    winViewEl.classList.toggle("hidden", view !== "win");
+  }
+
+  function winLevel() {
+    state.running = false;
+    state.score += 50;
+    updateHud();
+    overlayTitleEl.textContent = `LEVEL ${state.level} COMPLETE!`;
+    overlaySubtitleEl.textContent = `Time: ${state.elapsed.toFixed(1)}s  |  Score: ${state.score}`;
+    nextLevelButton.textContent = state.level < 3 ? "Next Level" : "Play Again (Level 1)";
+    showMenuView("win");
+    overlayEl.classList.remove("hidden");
   }
 
   function endGame() {
@@ -349,9 +364,7 @@
       state.player.y - state.goal.y
     );
     if (state.gate.open && goalDist < state.player.radius + state.goal.radius) {
-      state.score += 50;
-      state.level = (state.level % 3) + 1;
-      resetGame(state.level);
+      winLevel();
       return;
     }
 
@@ -649,6 +662,15 @@
   levelSelectButton.addEventListener("click", () => showMenuView("levels"));
   howToBackButton.addEventListener("click", () => showMenuView("menu"));
   levelBackButton.addEventListener("click", () => showMenuView("menu"));
+  nextLevelButton.addEventListener("click", () => {
+    const nextLvl = state.level < 3 ? state.level + 1 : 1;
+    resetGame(nextLvl);
+  });
+  winMenuButton.addEventListener("click", () => {
+    overlayTitleEl.textContent = "TIME OFFSET";
+    overlaySubtitleEl.textContent = "Shift time to outmaneuver hazards and collect temporal shards.";
+    showMenuView("menu");
+  });
   hintButton.addEventListener("click", () => {
     state.showHint = !state.showHint;
   });
