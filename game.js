@@ -65,7 +65,7 @@
       speed: 280,
       accel: 1800,
       friction: 1600,
-      jumpForce: -520,
+      jumpForce: -620,
       gravity: 1150,
       grounded: false,
       coyoteTimer: 0,
