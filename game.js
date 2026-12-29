@@ -57,6 +57,20 @@
       radius: 18,
       pulse: 0,
     },
+    plate: {
+      x: 370,
+      y: 262,
+      w: 60,
+      h: 8,
+      pressed: false,
+    },
+    gate: {
+      x: 470,
+      y: 90,
+      w: 14,
+      h: 60,
+      open: false,
+    },
     shard: {
       x: 160,
       y: 140,
@@ -273,12 +287,35 @@
       spawnShard();
     }
 
-    // Goal point check
+    // Check if player or delayed Time Echo is pressing the Pressure Plate
+    const onPlate = (ent) =>
+      ent.x + p.radius > state.plate.x &&
+      ent.x - p.radius < state.plate.x + state.plate.w &&
+      Math.abs(ent.y + p.radius - state.plate.y) < 16;
+
+    state.plate.pressed = onPlate(p) || (state.echo.active && onPlate(state.echo));
+    state.gate.open = state.plate.pressed;
+
+    // Block player at Temporal Gate if closed
+    if (!state.gate.open) {
+      const g = state.gate;
+      if (
+        p.x + p.radius > g.x &&
+        p.x - p.radius < g.x + g.w &&
+        p.y + p.radius > g.y &&
+        p.y - p.radius < g.y + g.h
+      ) {
+        p.x = g.x - p.radius;
+        p.vx = Math.min(0, p.vx);
+      }
+    }
+
+    // Goal point check (only reachable when gate is open)
     const goalDist = Math.hypot(
       state.player.x - state.goal.x,
       state.player.y - state.goal.y
     );
-    if (goalDist < state.player.radius + state.goal.radius) {
+    if (state.gate.open && goalDist < state.player.radius + state.goal.radius) {
       state.score += 50;
       state.level = (state.level % 3) + 1;
       resetGame(state.level);
@@ -357,6 +394,29 @@
       ctx.fillRect(plat.x + 8, plat.y + 2, plat.w - 16, 2);
       ctx.restore();
     }
+
+    // Pressure Plate (activated by player or delayed Time Echo)
+    ctx.save();
+    ctx.shadowColor = state.plate.pressed ? "#00ffaa" : "#ffd166";
+    ctx.shadowBlur = 12;
+    ctx.fillStyle = state.plate.pressed ? "#00ffaa" : "#ffd166";
+    ctx.fillRect(state.plate.x, state.plate.y, state.plate.w, state.plate.h);
+    ctx.restore();
+
+    // Temporal Gate blocking Goal
+    ctx.save();
+    if (state.gate.open) {
+      ctx.globalAlpha = 0.2;
+      ctx.strokeStyle = "#00ffaa";
+      ctx.setLineDash([4, 4]);
+      ctx.strokeRect(state.gate.x, state.gate.y, state.gate.w, state.gate.h);
+    } else {
+      ctx.shadowColor = "#ff3366";
+      ctx.shadowBlur = 14;
+      ctx.fillStyle = "rgba(255, 51, 102, 0.75)";
+      ctx.fillRect(state.gate.x, state.gate.y, state.gate.w, state.gate.h);
+    }
+    ctx.restore();
 
     // Glowing goal point
     const goalGlow = 16 + Math.sin(state.goal.pulse) * 6;
