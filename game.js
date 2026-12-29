@@ -90,6 +90,10 @@
       speed: 8 + Math.random() * 18,
       alpha: 0.25 + Math.random() * 0.55,
     })),
+    obstacles: [
+      { x: 250, y: 315, w: 46, h: 14, vx: 110, minX: 160, maxX: 590 },
+      { x: 350, y: 195, w: 46, h: 14, vx: -130, minX: 200, maxX: 560 },
+    ],
     hazards: [],
   };
 
@@ -251,6 +255,24 @@
       state.echo.active = true;
       state.echo.x = state.history[0].x;
       state.echo.y = state.history[0].y;
+    }
+
+    // Moving obstacles with simple AABB-circle collision detection
+    for (const obs of state.obstacles) {
+      obs.x += obs.vx * dt * worldScale;
+      if (obs.x <= obs.minX || obs.x + obs.w >= obs.maxX) {
+        obs.vx *= -1;
+        obs.x = Math.max(obs.minX, Math.min(obs.maxX - obs.w, obs.x));
+      }
+
+      const closestX = Math.max(obs.x, Math.min(p.x, obs.x + obs.w));
+      const closestY = Math.max(obs.y, Math.min(p.y, obs.y + obs.h));
+      const distX = p.x - closestX;
+      const distY = p.y - closestY;
+      if (distX * distX + distY * distY < p.radius * p.radius) {
+        endGame();
+        return;
+      }
     }
 
     for (const h of state.hazards) {
@@ -447,7 +469,37 @@
     ctx.fill();
     ctx.restore();
 
+    // Moving obstacles
+    for (const obs of state.obstacles) {
+      ctx.save();
+      ctx.shadowColor = "#ff6b35";
+      ctx.shadowBlur = 12;
+      ctx.fillStyle = "#ff6b35";
+      ctx.beginPath();
+      ctx.roundRect(obs.x, obs.y, obs.w, obs.h, 4);
+      ctx.fill();
+      ctx.restore();
+    }
+
     // Hazards & their glowing delayed copies
+    // Moving obstacles with simple AABB-circle collision detection
+    for (const obs of state.obstacles) {
+      obs.x += obs.vx * dt * worldScale;
+      if (obs.x <= obs.minX || obs.x + obs.w >= obs.maxX) {
+        obs.vx *= -1;
+        obs.x = Math.max(obs.minX, Math.min(obs.maxX - obs.w, obs.x));
+      }
+
+      const closestX = Math.max(obs.x, Math.min(p.x, obs.x + obs.w));
+      const closestY = Math.max(obs.y, Math.min(p.y, obs.y + obs.h));
+      const distX = p.x - closestX;
+      const distY = p.y - closestY;
+      if (distX * distX + distY * distY < p.radius * p.radius) {
+        endGame();
+        return;
+      }
+    }
+
     for (const h of state.hazards) {
       if (h.trail.length > 0) {
         const delayed = h.trail[0];
